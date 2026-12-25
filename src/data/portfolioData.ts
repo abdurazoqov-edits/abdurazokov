@@ -45,6 +45,8 @@ export const PROFILE = {
   linkedinHandle: 'abbos-abdurazoqov-331080406',
   youtubeHandle: '@abdurozoqov_edits',
   portraitSrc: '/assets/aistudio/Gemini_Generated_Image__2__efe8b70d.jpeg',
+  avatarSrc: '/assets/aistudio/Abdurazokovv_73a7a87c.JPG',
+  emblemSrc: '/assets/aistudio/gerb_emblem.png',
 };
 
 export const SHOWREEL_TAGS = [

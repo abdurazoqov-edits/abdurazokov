@@ -115,13 +115,12 @@ test('buildPortraitParticles creates normalized bounded particles respecting cap
   }
 });
 
-test('getIntroTimelineState skips exclamation and transitions cleanly from dot to settled', () => {
-  assert.equal(getIntroTimelineState(0).phase, 'dot');
-  assert.equal(getIntroTimelineState(INTRO_TIMESTAMPS.DOT_END + 50).phase, 'name');
-  assert.equal(getIntroTimelineState(INTRO_TIMESTAMPS.NAME_END + 100).phase, 'morph');
-  assert.equal(getIntroTimelineState(INTRO_TIMESTAMPS.MORPH_END + 100).phase, 'scatter');
-  assert.equal(getIntroTimelineState(INTRO_TIMESTAMPS.SCATTER_END + 100).phase, 'portrait');
-  assert.equal(getIntroTimelineState(INTRO_TIMESTAMPS.PORTRAIT_END + 100).phase, 'settled');
+test('getIntroTimelineState transitions cleanly through boot, matrix, modal, portrait, and settled', () => {
+  assert.equal(getIntroTimelineState(0).phase, 'boot');
+  assert.equal(getIntroTimelineState(INTRO_TIMESTAMPS.BOOT_END + 50).phase, 'matrix');
+  assert.equal(getIntroTimelineState(INTRO_TIMESTAMPS.MATRIX_END + 50).phase, 'modal');
+  assert.equal(getIntroTimelineState(INTRO_TIMESTAMPS.MODAL_END + 50).phase, 'portrait');
+  assert.equal(getIntroTimelineState(INTRO_TIMESTAMPS.PORTRAIT_END + 50).phase, 'settled');
 });
 
 test('portfolioData contains all 7 English disciplines, 2 exact Black cards, and 6 verified social links', () => {
