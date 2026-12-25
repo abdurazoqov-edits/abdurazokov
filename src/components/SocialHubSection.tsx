@@ -82,7 +82,7 @@ export function SocialHubSection() {
           <div
             role="list"
             aria-label="Social media and direct contact links"
-            className="flex flex-wrap items-center gap-3 sm:gap-3.5"
+            className="flex flex-wrap items-center gap-x-4 gap-y-4 sm:gap-4"
           >
             {orderedLinks.map((item) => {
               const isMail = item.url.startsWith('mailto:');
@@ -99,7 +99,7 @@ export function SocialHubSection() {
                   <span className="w-12 h-12 sm:w-14 sm:h-14 border border-white/55 group-hover:border-white bg-white/[0.04] group-hover:bg-white/[0.16] text-white flex items-center justify-center transition-all duration-150 group-hover:-translate-y-0.5">
                     <SocialBrandGlyph id={item.id} />
                   </span>
-                  <span className="font-mono text-[9px] tracking-[0.04em] text-zinc-500 group-hover:text-zinc-200 transition-colors max-w-[64px] truncate">
+                  <span className="font-mono text-[9px] tracking-[0.02em] text-zinc-500 group-hover:text-zinc-200 transition-colors whitespace-nowrap">
                     {item.id === 'linkedin'
                       ? 'LinkedIn'
                       : item.id === 'email'

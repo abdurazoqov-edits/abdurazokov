@@ -1,37 +1,49 @@
-import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { ChevronDown, RotateCcw } from 'lucide-react';
-import { ParticlePortraitCanvas } from './ParticlePortraitCanvas';
+import { useEffect, useMemo, useState } from 'react';
+import { motion } from 'motion/react';
+import { ChevronDown } from 'lucide-react';
+import { DottedEarthGlobe } from './DottedEarthGlobe';
+import { CyberIntroOverlay } from './CyberIntroOverlay';
 import {
   getIntroTimelineState,
   INTRO_TIMESTAMPS,
-  MORPH_SEQUENCE,
   type IntroTimelineState,
 } from '../utils/portfolioLogic';
-import { PROFILE, SHOWREEL_TAGS } from '../data/portfolioData';
+import { PROFILE } from '../data/portfolioData';
 
 interface HeroSectionProps {
   skipIntro: boolean;
   onChromeReady: (ready: boolean) => void;
 }
 
-const NAME_EMERGE = [
-  { x: 42, y: -22, rotate: -10 },
-  { x: 18, y: 20, rotate: 8 },
-  { x: 0, y: -26, rotate: -4 },
-  { x: -18, y: 20, rotate: 8 },
-  { x: -42, y: -22, rotate: -10 },
+const PORTFOLIO_LETTERS = ['P', 'O', 'R', 'T', 'F', 'O', 'L', 'I', 'O'];
+
+const HUD_SOCKETS = [
+  { ip: '192.168.14.92', ms: '12ms' },
+  { ip: '10.42.8.114', ms: '8ms' },
+  { ip: '172.16.3.208', ms: '19ms' },
+  { ip: '45.128.41.7', ms: '24ms' },
+  { ip: '10.99.210.4', ms: '11ms' },
+];
+
+const HUD_BARS = [
+  { label: 'SYS', width: '92%', color: 'bg-sky-300/85' },
+  { label: 'SEC', width: '88%', color: 'bg-rose-400/80' },
+  { label: 'CPU', width: '74%', color: 'bg-cyan-400/85' },
+  { label: 'NET', width: '61%', color: 'bg-blue-400/80' },
 ];
 
 export function HeroSection({ skipIntro, onChromeReady }: HeroSectionProps) {
-  const [replayTrigger, setReplayTrigger] = useState(0);
   const [timeline, setTimeline] = useState<IntroTimelineState>(() =>
     getIntroTimelineState(0, skipIntro)
   );
-  const [reelIndex, setReelIndex] = useState(0);
+
+  const trafficBars = useMemo(
+    () => [38, 64, 52, 86, 48, 92, 42, 74, 60, 88, 56, 79, 44, 68],
+    []
+  );
 
   useEffect(() => {
-    if (skipIntro && replayTrigger === 0) {
+    if (skipIntro) {
       const settled = getIntroTimelineState(INTRO_TIMESTAMPS.PORTRAIT_END, true);
       setTimeline(settled);
       onChromeReady(true);
@@ -40,27 +52,17 @@ export function HeroSection({ skipIntro, onChromeReady }: HeroSectionProps) {
 
     onChromeReady(false);
     setTimeline(getIntroTimelineState(0, false));
-    setReelIndex(0);
 
     const checkpoints: number[] = [
-      INTRO_TIMESTAMPS.DOT_END,
-      INTRO_TIMESTAMPS.NAME_END,
-    ];
-
-    const morphDuration =
-      INTRO_TIMESTAMPS.MORPH_END - INTRO_TIMESTAMPS.NAME_END;
-    checkpoints.push(
-      Math.round(INTRO_TIMESTAMPS.NAME_END + morphDuration * 0.45)
-    );
-
-    checkpoints.push(
-      INTRO_TIMESTAMPS.SCATTER_END,
+      INTRO_TIMESTAMPS.BOOT_END,
+      INTRO_TIMESTAMPS.MATRIX_END,
+      INTRO_TIMESTAMPS.MODAL_END,
       Math.round(
-        INTRO_TIMESTAMPS.SCATTER_END +
-          (INTRO_TIMESTAMPS.PORTRAIT_END - INTRO_TIMESTAMPS.SCATTER_END) * 0.32
+        INTRO_TIMESTAMPS.MODAL_END +
+          (INTRO_TIMESTAMPS.PORTRAIT_END - INTRO_TIMESTAMPS.MODAL_END) * 0.28
       ),
-      INTRO_TIMESTAMPS.PORTRAIT_END
-    );
+      INTRO_TIMESTAMPS.PORTRAIT_END,
+    ];
 
     const timers = checkpoints.map((ms) =>
       window.setTimeout(() => {
@@ -72,277 +74,195 @@ export function HeroSection({ skipIntro, onChromeReady }: HeroSectionProps) {
       }, ms)
     );
 
-    const reelInterval = window.setInterval(() => {
-      setReelIndex((idx) => (idx + 1) % SHOWREEL_TAGS.length);
-    }, 155);
-
     return () => {
       for (const id of timers) {
         window.clearTimeout(id);
       }
-      window.clearInterval(reelInterval);
     };
-  }, [skipIntro, replayTrigger, onChromeReady]);
+  }, [skipIntro, onChromeReady]);
 
-  const handleReplay = () => {
-    setReplayTrigger((n) => n + 1);
-  };
-
-  const isDotPhase = timeline.phase === 'dot';
-  const isNamePhase = timeline.phase === 'name';
-  const isMorphPhase = timeline.phase === 'morph';
-  const isScatterPhase = timeline.phase === 'scatter';
-  const isFinalWordmark =
-    isScatterPhase ||
-    timeline.phase === 'portrait' ||
-    timeline.phase === 'settled';
-
-  // Stage 0: ABBOS, Stage 1: ABDURAZOKOV, Stage 2: PORTFOLIO
-  const wordStage = isNamePhase ? 0 : timeline.morphStep;
-  const activeLetters = MORPH_SEQUENCE[wordStage] ?? MORPH_SEQUENCE[2];
-
-  const instant = skipIntro && replayTrigger === 0;
-  const isReelActive = isDotPhase || isNamePhase || isMorphPhase || isScatterPhase;
+  const isSettledView =
+    timeline.phase === 'portrait' || timeline.phase === 'settled';
 
   return (
     <section
       id="home"
       data-testid="hero-section"
       data-phase={timeline.phase}
-      className="relative w-full min-h-[100svh] h-[100svh] overflow-hidden bg-[#050507] flex flex-col items-center justify-center select-none"
+      className="relative w-full min-h-[100svh] h-[100svh] overflow-hidden bg-[#03050a] flex flex-col items-center justify-center select-none"
     >
-      {/* Subtle studio radial spotlight */}
+      {/* Video-matched dark midnight-navy cyber spotlight */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 hero-vignette pointer-events-none"
+        className="absolute inset-0 cyber-hud-vignette pointer-events-none"
       />
 
-      {/* Interactive particle portrait canvas */}
-      <ParticlePortraitCanvas
-        imageSrc={PROFILE.portraitSrc}
-        showParticles={timeline.showParticles}
-        coalescePortrait={timeline.coalescePortrait}
-        immediateSettled={instant}
-        replayTrigger={replayTrigger}
+      {/* Delicate scanline atmosphere */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 cyber-scanlines opacity-35 pointer-events-none"
       />
 
-      {/* Motion-designer optical cinema framing reticles active during intro showreel */}
-      <AnimatePresence>
-        {!instant && isReelActive && (
-          <motion.div
-            key={`reel-optics-${replayTrigger}`}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.28 }}
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
-          >
-            {/* Expanding concentric shockwave rings */}
-            <motion.div
-              initial={{ scale: 0.15, opacity: 0.85 }}
-              animate={{ scale: [0.15, 1.45, 2.3], opacity: [0.85, 0.25, 0] }}
-              transition={{ duration: 1.35, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] h-[340px] sm:w-[540px] sm:h-[540px] rounded-full border border-white/25"
-            />
-            <motion.div
-              initial={{ scale: 0.2, opacity: 0.6 }}
-              animate={{ scale: [0.2, 1.85], opacity: [0.6, 0] }}
-              transition={{ duration: 1.8, delay: 0.55, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] sm:w-[680px] sm:h-[680px] rounded-full border border-emerald-400/20"
-            />
+      {/* Live continuously rotating 3D dotted Earth globe matching k_a1780ebf.mp4 */}
+      <DottedEarthGlobe mode="hero" />
 
-            {/* Precision horizontal velocity wipe line */}
-            <motion.div
-              initial={{ scaleX: 0, opacity: 0.9 }}
-              animate={{ scaleX: [0, 1, 0.2], opacity: [0.9, 0.45, 0] }}
-              transition={{ duration: 1.05, ease: [0.16, 1, 0.3, 1] }}
-              className="absolute left-0 right-0 top-1/2 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent origin-center"
-            />
-
-            {/* Corner optical aperture crop brackets */}
-            <div className="absolute inset-6 sm:inset-12">
-              <div className="absolute top-0 left-0 w-5 h-5 border-t border-l border-white/25" />
-              <div className="absolute top-0 right-0 w-5 h-5 border-t border-r border-white/25" />
-              <div className="absolute bottom-0 left-0 w-5 h-5 border-b border-l border-white/25" />
-              <div className="absolute bottom-0 right-0 w-5 h-5 border-b border-r border-white/25" />
+      {/* Desktop flanking tactical HUD telemetry mirroring the reference video */}
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none hidden lg:flex flex-col gap-6 absolute left-8 top-[46%] -translate-y-1/2 w-[210px] z-10 font-mono text-[10px] transition-opacity duration-700 ${
+          isSettledView ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        <div className="border-l border-sky-200/18 pl-3 space-y-1 text-sky-100/65">
+          <p className="text-sky-300/80 tracking-[0.16em] uppercase pb-1">
+            active nodes
+          </p>
+          {HUD_SOCKETS.map((row) => (
+            <div key={row.ip} className="flex justify-between tabular-nums">
+              <span>{row.ip}</span>
+              <span className="text-sky-300/55">{row.ms}</span>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          ))}
+        </div>
 
-      {/* Subtle bottom dark scrim preserving suit & edge blend */}
+        <div className="border-l border-sky-200/18 pl-3 space-y-2">
+          <p className="text-sky-300/80 tracking-[0.16em] uppercase">
+            core telemetry
+          </p>
+          {HUD_BARS.map((bar) => (
+            <div key={bar.label} className="space-y-1">
+              <div className="flex justify-between text-[9px] text-sky-100/55">
+                <span>{bar.label}</span>
+                <span>{bar.width}</span>
+              </div>
+              <div className="h-1.5 w-full bg-sky-200/10 overflow-hidden">
+                <div style={{ width: bar.width }} className={`h-full ${bar.color}`} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-[20vh] bg-gradient-to-t from-[#050507] via-[#050507]/35 to-transparent"
+        className={`pointer-events-none hidden lg:flex flex-col gap-6 absolute right-8 top-[46%] -translate-y-1/2 w-[210px] z-10 font-mono text-[10px] transition-opacity duration-700 ${
+          isSettledView ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        <div className="border-r border-sky-200/18 pr-3">
+          <p className="text-right text-sky-300/80 tracking-[0.16em] uppercase mb-2">
+            signal wave
+          </p>
+          <svg viewBox="0 0 200 50" className="w-full h-12 overflow-visible">
+            <polyline
+              fill="none"
+              stroke="rgba(186,230,253,0.72)"
+              strokeWidth="1.2"
+              points="0,30 16,24 28,38 42,12 58,34 74,18 90,36 106,10 122,34 140,20 156,30 174,8 190,26 200,20"
+            />
+            <polyline
+              fill="none"
+              stroke="rgba(56,189,248,0.4)"
+              strokeWidth="1"
+              points="0,40 20,34 38,44 56,26 76,38 96,28 116,42 138,24 158,36 180,30 200,32"
+            />
+          </svg>
+        </div>
+
+        <div className="border-r border-sky-200/18 pr-3">
+          <p className="text-right text-sky-300/80 tracking-[0.16em] uppercase mb-2">
+            traffic flow
+          </p>
+          <div className="h-12 flex items-end justify-end gap-1.5">
+            {trafficBars.map((h, i) => (
+              <div
+                key={i}
+                style={{
+                  height: `${h}%`,
+                  animation: `cyberPulseBar ${0.75 + (i % 4) * 0.22}s ease-in-out infinite`,
+                  animationDelay: `${i * 55}ms`,
+                }}
+                className="w-1.5 bg-sky-200/70 origin-bottom"
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-end gap-3 pr-3">
+          <div className="text-right">
+            <p className="text-sky-300/80 tracking-[0.14em] uppercase">radar</p>
+            <p className="text-sky-100/65 tabular-nums">UZ // LIVE</p>
+          </div>
+          <div className="relative w-11 h-11 rounded-full border border-sky-200/35 overflow-hidden">
+            <div className="absolute inset-2 rounded-full border border-sky-200/20" />
+            <div
+              className="absolute inset-0 cyber-radar-sweep"
+              style={{
+                background:
+                  'conic-gradient(from 0deg, rgba(186,230,253,0.48) 0deg, transparent 82deg, transparent 360deg)',
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Subtle bottom dark scrim preserving clean legibility under PORTFOLIO */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-[24vh] bg-gradient-to-t from-[#050507] via-[#050507]/55 to-transparent"
       />
 
-      {/* Beat 1: Single kinetic ignition orb (no exclamation bar) */}
-      <AnimatePresence>
-        {isDotPhase && (
-          <motion.div
-            key={`intro-dot-stage-${replayTrigger}`}
-            exit={{ opacity: 0, scale: 1.8 }}
-            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="relative z-20 flex items-center justify-center"
-            aria-hidden="true"
-          >
-            <motion.div
-              initial={{ y: -190, scale: 0.45, opacity: 0 }}
-              animate={{
-                y: 0,
-                scale: [0.45, 1.35, 1],
-                opacity: 1,
-              }}
-              transition={{
-                duration: 0.42,
-                ease: [0.16, 1, 0.3, 1],
-              }}
-              className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white shadow-[0_0_32px_rgba(255,255,255,0.72)]"
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* Video-inspired 3-act hacker intro overlay (boot circular lens -> matrix -> modal) */}
+      {!skipIntro && (
+        <CyberIntroOverlay
+          phase={timeline.phase}
+          replayTrigger={0}
+        />
+      )}
 
-      {/* Beat 2–5: Kinetic Showreel Typography Slam -> Word Morph -> Vortex Settle */}
-      {(isNamePhase || isMorphPhase || isFinalWordmark) && (
+      {/* Main PORTFOLIO wordmark with Cybersecurity + seamless Humo emblem (no Replay, no Full-Stack & Motion) */}
+      {isSettledView && (
         <motion.div
-          key={`portfolio-stage-${replayTrigger}`}
-          initial={false}
-          animate={{
-            y: timeline.titleDropped ? '20vh' : '0vh',
-          }}
+          initial={skipIntro ? false : { opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: '23vh' }}
           transition={{
-            duration: instant ? 0 : 0.7,
+            duration: skipIntro ? 0 : 0.72,
             ease: [0.16, 1, 0.3, 1],
           }}
           className="relative z-20 w-full max-w-[1160px] px-4 sm:px-8 flex flex-col items-center pointer-events-none"
         >
           <div className="relative w-fit max-w-full flex flex-col items-stretch">
-            {/* High-speed motion discipline strobe bar during Name & Morph phases */}
-            <AnimatePresence>
-              {(isNamePhase || isMorphPhase) && !instant && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.2 }}
-                  className="self-center mb-3 sm:mb-4 flex items-center gap-2.5 sm:gap-3 font-mono text-[10px] sm:text-xs tracking-[0.2em] uppercase text-emerald-300/90"
-                >
-                  <span className="text-zinc-500">REEL ::</span>
-                  <span className="min-w-[160px] text-center text-white font-semibold">
-                    {SHOWREEL_TAGS[reelIndex]}
-                  </span>
-                  <span className="text-zinc-500">:: 60FPS</span>
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {/* Keyed per wordStage (0=ABBOS, 1=ABDURAZOKOV, 2=PORTFOLIO) sized cleanly for 390px+ */}
             <h1
-              aria-label={isNamePhase ? 'Abbos' : 'Portfolio'}
-              className={`font-display font-black uppercase tracking-[-0.032em] leading-[0.88] text-center whitespace-nowrap ${
-                wordStage === 1
-                  ? 'text-[clamp(1.75rem,7.8vw,6.8rem)]'
-                  : 'text-[clamp(2.45rem,10vw,8.4rem)]'
-              }`}
+              aria-label="Portfolio"
+              className="font-display font-black uppercase tracking-[-0.032em] leading-[0.88] text-center whitespace-nowrap text-[clamp(2.45rem,10vw,8.4rem)]"
             >
-              {activeLetters.map((char, index) => {
-                const emerge = NAME_EMERGE[index % NAME_EMERGE.length];
-                return (
-                  <motion.span
-                    key={`stage-${wordStage}-idx-${index}`}
-                    initial={
-                      instant
-                        ? false
-                        : wordStage === 0
-                          ? {
-                              x: emerge.x,
-                              y: emerge.y,
-                              rotate: emerge.rotate,
-                              scale: 0.55,
-                              opacity: 0,
-                            }
-                          : {
-                              y: index % 2 === 0 ? -18 : 18,
-                              scale: 0.84,
-                              opacity: 0,
-                            }
-                    }
-                    animate={{
-                      x: 0,
-                      y: 0,
-                      rotate: 0,
-                      scale: 1,
-                      opacity: 1,
-                    }}
-                    transition={{
-                      duration: instant ? 0 : wordStage === 0 ? 0.36 : 0.26,
-                      delay: instant
-                        ? 0
-                        : wordStage === 0
-                          ? index * 0.032
-                          : index * 0.015,
-                      ease: [0.16, 1, 0.3, 1],
-                    }}
-                    className={`inline-block ${wordStage === 0 ? 'chrome-letter px-[0.01em]' : 'chrome-text'}`}
-                  >
-                    {char}
-                  </motion.span>
-                );
-              })}
+              {PORTFOLIO_LETTERS.map((char, index) => (
+                <span key={index} className="inline-block chrome-text">
+                  {char}
+                </span>
+              ))}
             </h1>
 
-            {/* Kinetic horizontal beam beneath ABBOS */}
-            {isNamePhase && !instant && (
-              <motion.div
-                initial={{ scaleX: 0, opacity: 1 }}
-                animate={{ scaleX: [0, 1, 0], opacity: [1, 0.9, 0] }}
-                transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
-                className="self-center mt-4 w-44 sm:w-72 h-[2px] bg-gradient-to-r from-transparent via-white to-transparent"
-                aria-hidden="true"
-              />
-            )}
+            <div className="mt-3 sm:mt-4 flex flex-wrap items-center justify-between gap-4 px-1 pointer-events-auto">
+              <div className="flex items-center gap-2.5">
+                <span className="text-sm sm:text-lg md:text-[1.22rem] tracking-[-0.01em] text-zinc-100 font-semibold">
+                  Cybersecurity
+                </span>
+                <img
+                  src={PROFILE.emblemSrc}
+                  alt="Humo emblem"
+                  className="w-7 h-7 sm:w-9 sm:h-9 object-contain mix-blend-screen opacity-90 drop-shadow-[0_0_12px_rgba(186,230,253,0.28)]"
+                />
+              </div>
 
-            {/* Subtitle & compact English actions */}
-            {!isNamePhase && (
-              <motion.div
-                initial={false}
-                animate={{
-                  opacity: isFinalWordmark ? 1 : 0,
-                  y: isFinalWordmark ? 0 : 12,
-                }}
-                transition={{ duration: instant ? 0 : 0.42, ease: [0.16, 1, 0.3, 1] }}
-                className="mt-3 sm:mt-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4 px-1 pointer-events-auto"
+              <a
+                href="#skills"
+                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-300 hover:text-white transition-colors whitespace-nowrap shrink-0 py-1.5"
               >
-                <p className="text-xs sm:text-lg md:text-[1.2rem] tracking-[-0.01em] text-zinc-400 font-normal">
-                  <span className="text-zinc-100 font-semibold">Cybersecurity</span>{' '}
-                  <span className="italic font-light text-zinc-300">
-                    · Full-Stack &amp; Motion
-                  </span>
-                </p>
-
-                <div className="flex items-center gap-4 sm:gap-5">
-                  <a
-                    href="#skills"
-                    className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-medium text-zinc-300 hover:text-white transition-colors whitespace-nowrap shrink-0 py-1.5"
-                  >
-                    <ChevronDown className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
-                    <span>Skills</span>
-                  </a>
-
-                  <button
-                    type="button"
-                    onClick={handleReplay}
-                    aria-label="Replay intro animation"
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-200 transition-colors whitespace-nowrap shrink-0 py-1.5"
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Replay</span>
-                  </button>
-                </div>
-              </motion.div>
-            )}
+                <ChevronDown className="w-3.5 h-3.5 text-zinc-400" aria-hidden="true" />
+                <span>Skills</span>
+              </a>
+            </div>
           </div>
         </motion.div>
       )}

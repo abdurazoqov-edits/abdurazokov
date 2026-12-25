@@ -48,9 +48,20 @@ export function Navbar({ visible }: NavbarProps) {
       <div className="max-w-7xl mx-auto px-5 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-6">
         <a
           href="#home"
-          className="font-display text-sm sm:text-base font-black tracking-[0.06em] uppercase text-white whitespace-nowrap shrink-0 hover:text-zinc-200 transition-colors"
+          className="inline-flex items-center gap-2.5 sm:gap-3 font-display text-sm sm:text-base font-black tracking-[0.06em] uppercase text-white whitespace-nowrap shrink-0 hover:text-zinc-200 transition-colors group"
         >
-          {PROFILE.fullName}
+          <span className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full shrink-0 flex items-center justify-center">
+            <span
+              aria-hidden="true"
+              className="absolute -inset-[2px] rounded-full border border-dashed border-sky-200/45 group-hover:border-sky-200/80 cyber-spin-slow"
+            />
+            <img
+              src={PROFILE.avatarSrc}
+              alt=""
+              className="w-full h-full rounded-full object-cover object-[52%_48%] scale-105 grayscale contrast-125 brightness-95 border border-sky-200/45 bg-[#060b14]"
+            />
+          </span>
+          <span>{PROFILE.fullName}</span>
         </a>
 
         <nav
