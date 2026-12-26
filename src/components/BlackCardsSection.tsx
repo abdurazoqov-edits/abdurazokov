@@ -1,12 +1,12 @@
 import { useState, type MouseEvent } from 'react';
 import { Check, Copy, Lock } from 'lucide-react';
 import { BLACK_CARDS, type BlackCardItem } from '../data/portfolioData';
-
-const CARD_PLATE_SRC = '/assets/aistudio/centurion_plate.jpg';
+import centurionPlateSrc from '../assets/centurion_plate.jpg';
 
 function CenturionBlackCard({ card }: { card: BlackCardItem }) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, mx: 50, my: 50, active: false });
   const [copied, setCopied] = useState(false);
+  const [imgFailed, setImgFailed] = useState(false);
 
   const uid = card.id;
   const isVisa = card.network === 'VISA';
@@ -51,19 +51,25 @@ function CenturionBlackCard({ card }: { card: BlackCardItem }) {
             ? 'transform 90ms ease-out'
             : 'transform 420ms cubic-bezier(0.16, 1, 0.3, 1)',
         }}
-        className="relative aspect-[3/2] w-full rounded-[4.8%/7.1%] overflow-hidden bg-[#06070A] ring-1 ring-white/[0.16] shadow-[0_26px_64px_rgba(0,0,0,0.88)] select-none"
+        className="relative aspect-[3/2] w-full rounded-[4.8%/7.1%] overflow-hidden bg-gradient-to-br from-[#1b1f27] via-[#090b10] to-[#14171f] ring-1 ring-white/[0.16] shadow-[0_26px_64px_rgba(0,0,0,0.88)] select-none"
       >
         {/* Photorealistic engraved brushed-titanium American Express plate */}
-        <img
-          src={CARD_PLATE_SRC}
-          alt={`Black American Express ${card.network} titanium card`}
-          draggable={false}
-          className={`absolute inset-0 w-full h-full object-cover pointer-events-none select-none ${
-            isVisa
-              ? 'brightness-[0.86] contrast-[1.12] saturate-[0.85]'
-              : 'brightness-[1.03] contrast-[1.05]'
-          }`}
-        />
+        {!imgFailed && (
+          <img
+            src={centurionPlateSrc}
+            alt=""
+            aria-hidden="true"
+            loading="eager"
+            decoding="async"
+            draggable={false}
+            onError={() => setImgFailed(true)}
+            className={`absolute inset-0 w-full h-full object-cover pointer-events-none select-none ${
+              isVisa
+                ? 'brightness-[0.86] contrast-[1.12] saturate-[0.85]'
+                : 'brightness-[1.03] contrast-[1.05]'
+            }`}
+          />
+        )}
 
         {/* Subtle anodized vignette to ground edges without altering the plate artwork */}
         <div
