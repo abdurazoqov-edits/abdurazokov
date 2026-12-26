@@ -1,55 +1,15 @@
 import { useState, type MouseEvent } from 'react';
 import { Check, Copy, Lock } from 'lucide-react';
 import { BLACK_CARDS, type BlackCardItem } from '../data/portfolioData';
-import visaPlate from '../assets/images/centurion_black_visa_plate_1798217462056.jpg';
-import humoPlate from '../assets/images/centurion_black_humo_plate_1798217467632.jpg';
 
-interface CardPlateLayout {
-  plateSrc: string;
-  nfcCenterY: number;
-  nfcTextY: number;
-  nfcStartX: number;
-  ribbonArcPath: string;
-  memberSinceY: number;
-  numberY: number;
-  bottomRowY: number;
-  editionY: number;
-  plateScale: string;
-}
-
-const CARD_LAYOUTS: Record<'VISA' | 'HUMO', CardPlateLayout> = {
-  VISA: {
-    plateSrc: visaPlate,
-    nfcCenterY: 189,
-    nfcTextY: 196,
-    nfcStartX: 446,
-    ribbonArcPath: 'M 389 278.5 Q 415 280.5 440 274 Q 465 280.5 491 278.5',
-    memberSinceY: 307,
-    numberY: 336,
-    bottomRowY: 363,
-    editionY: 373,
-    plateScale: 'scale-[1.032]',
-  },
-  HUMO: {
-    plateSrc: humoPlate,
-    nfcCenterY: 186,
-    nfcTextY: 193,
-    nfcStartX: 446,
-    ribbonArcPath: 'M 389 274 Q 415 276 440 269.5 Q 465 276 491 274',
-    memberSinceY: 302,
-    numberY: 331,
-    bottomRowY: 358,
-    editionY: 368,
-    plateScale: 'scale-[1.028]',
-  },
-};
+const CARD_PLATE_SRC = '/assets/aistudio/centurion_plate.jpg';
 
 function CenturionBlackCard({ card }: { card: BlackCardItem }) {
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, mx: 50, my: 50, active: false });
   const [copied, setCopied] = useState(false);
 
   const uid = card.id;
-  const layout = CARD_LAYOUTS[card.network];
+  const isVisa = card.network === 'VISA';
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -91,20 +51,24 @@ function CenturionBlackCard({ card }: { card: BlackCardItem }) {
             ? 'transform 90ms ease-out'
             : 'transform 420ms cubic-bezier(0.16, 1, 0.3, 1)',
         }}
-        className="relative aspect-[1264/848] w-full rounded-[4.8%/7.1%] overflow-hidden bg-[#06070A] ring-1 ring-white/[0.16] shadow-[0_26px_64px_rgba(0,0,0,0.88)] select-none"
+        className="relative aspect-[3/2] w-full rounded-[4.8%/7.1%] overflow-hidden bg-[#06070A] ring-1 ring-white/[0.16] shadow-[0_26px_64px_rgba(0,0,0,0.88)] select-none"
       >
-        {/* Generated photorealistic engraved titanium card plate */}
+        {/* Photorealistic engraved brushed-titanium American Express plate */}
         <img
-          src={layout.plateSrc}
+          src={CARD_PLATE_SRC}
           alt={`Black American Express ${card.network} titanium card`}
           draggable={false}
-          className={`absolute inset-0 w-full h-full object-cover ${layout.plateScale} pointer-events-none select-none`}
+          className={`absolute inset-0 w-full h-full object-cover pointer-events-none select-none ${
+            isVisa
+              ? 'brightness-[0.86] contrast-[1.12] saturate-[0.85]'
+              : 'brightness-[1.03] contrast-[1.05]'
+          }`}
         />
 
         {/* Subtle anodized vignette to ground edges without altering the plate artwork */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 pointer-events-none shadow-[inset_0_0_24px_rgba(0,0,0,0.65)] rounded-[4.8%/7.1%]"
+          className="absolute inset-0 pointer-events-none shadow-[inset_0_0_24px_rgba(0,0,0,0.6)] rounded-[4.8%/7.1%]"
         />
 
         {/* Dynamic metallic spotlight sheen */}
@@ -116,7 +80,7 @@ function CenturionBlackCard({ card }: { card: BlackCardItem }) {
           className="absolute inset-0 z-20 pointer-events-none transition-opacity duration-200"
         />
 
-        {/* Precision Laser-Etched Data Overlay (1:1 aligned to each plate's engraved landmarks) */}
+        {/* Precision Laser-Etched Data Overlay (1:1 aligned to the engraved titanium plate) */}
         <svg
           viewBox="0 0 600 400"
           className="absolute inset-0 z-10 w-full h-full pointer-events-none"
@@ -134,40 +98,30 @@ function CenturionBlackCard({ card }: { card: BlackCardItem }) {
 
             {/* Subtle laser-etched micro-shadow */}
             <filter id={`${uid}-etch`} x="-10%" y="-20%" width="120%" height="150%">
-              <feDropShadow dx="0" dy="1.1" stdDeviation="1.1" floodColor="#000000" floodOpacity="0.92" />
+              <feDropShadow dx="0" dy="1.2" stdDeviation="1.15" floodColor="#000000" floodOpacity="0.94" />
               <feDropShadow dx="0" dy="-0.3" stdDeviation="0.4" floodColor="#FFFFFF" floodOpacity="0.18" />
             </filter>
 
             {/* Soft dark feathered band behind the 16-digit number & bottom row for razor-sharp legibility */}
             <linearGradient id={`${uid}-lower-scrim`} x1="0%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stopColor="#050608" stopOpacity="0" />
-              <stop offset="28%" stopColor="#050608" stopOpacity="0.72" />
-              <stop offset="72%" stopColor="#050608" stopOpacity="0.8" />
+              <stop offset="28%" stopColor="#050608" stopOpacity="0.48" />
+              <stop offset="72%" stopColor="#050608" stopOpacity="0.62" />
               <stop offset="100%" stopColor="#050608" stopOpacity="0" />
             </linearGradient>
 
-            {/* Subtle dark patch behind corner network mark so tiny plate micro-symbols never clash */}
+            {/* Clean soft patch behind the bottom-right network logo */}
             <radialGradient id={`${uid}-corner-scrim`} cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#050608" stopOpacity="0.92" />
-              <stop offset="62%" stopColor="#050608" stopOpacity="0.78" />
-              <stop offset="100%" stopColor="#050608" stopOpacity="0" />
+              <stop offset="0%" stopColor="#080a0e" stopOpacity="0.92" />
+              <stop offset="64%" stopColor="#080a0e" stopOpacity="0.72" />
+              <stop offset="100%" stopColor="#080a0e" stopOpacity="0" />
             </radialGradient>
 
-            {/* Soft blend over the right-middle blank dark slot */}
-            <radialGradient id={`${uid}-nfc-scrim`} cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#06070A" stopOpacity="0.88" />
-              <stop offset="68%" stopColor="#06070A" stopOpacity="0.62" />
-              <stop offset="100%" stopColor="#06070A" stopOpacity="0" />
-            </radialGradient>
-
-            {/* Curved baseline centered inside the engraved ribbon */}
-            <path id={`${uid}-member-arc`} d={layout.ribbonArcPath} fill="none" />
+            {/* Subtle arched ribbon baseline */}
+            <path id={`${uid}-member-arc`} d="M 404 268 Q 456 260 508 268" fill="none" />
           </defs>
 
-          {/* Soft feathered scrim behind the right-middle NFC slot */}
-          <ellipse cx="496" cy={layout.nfcCenterY} rx="62" ry="26" fill={`url(#${uid}-nfc-scrim)`} />
-
-          {/* Contactless NFC arcs + 4-digit code (matches authentic Amex right slot) */}
+          {/* Contactless NFC arcs + 4-digit code (cleanly aligned on mid-right brushed metal) */}
           <g
             fill="none"
             stroke={`url(#${uid}-silver)`}
@@ -175,14 +129,14 @@ function CenturionBlackCard({ card }: { card: BlackCardItem }) {
             strokeLinecap="round"
             filter={`url(#${uid}-etch)`}
           >
-            <path d={`M ${layout.nfcStartX} ${layout.nfcCenterY + 4.5} a 5.5 5.5 0 0 0 0 -9`} />
-            <path d={`M ${layout.nfcStartX + 5.2} ${layout.nfcCenterY + 7.5} a 9.5 9.5 0 0 0 0 -15`} />
-            <path d={`M ${layout.nfcStartX + 10.4} ${layout.nfcCenterY + 10.5} a 13.5 13.5 0 0 0 0 -21`} />
-            <path d={`M ${layout.nfcStartX + 15.6} ${layout.nfcCenterY + 13.5} a 17.5 17.5 0 0 0 0 -27`} />
+            <path d="M 442 204.5 a 5.5 5.5 0 0 0 0 -9" />
+            <path d="M 447.2 207.5 a 9.5 9.5 0 0 0 0 -15" />
+            <path d="M 452.4 210.5 a 13.5 13.5 0 0 0 0 -21" />
+            <path d="M 457.6 213.5 a 17.5 17.5 0 0 0 0 -27" />
           </g>
           <text
-            x={layout.nfcStartX + 28}
-            y={layout.nfcTextY}
+            x="470"
+            y="207"
             fill={`url(#${uid}-silver)`}
             filter={`url(#${uid}-etch)`}
             fontFamily="JetBrains Mono, monospace"
@@ -193,22 +147,22 @@ function CenturionBlackCard({ card }: { card: BlackCardItem }) {
             {card.lastFour}
           </text>
 
-          {/* Engraved MEMBER SINCE inside the authentic plate ribbon + year right below */}
+          {/* Engraved MEMBER SINCE arched caption + year */}
           <text
             fill={`url(#${uid}-silver)`}
             filter={`url(#${uid}-etch)`}
             fontFamily="Archivo, system-ui, sans-serif"
             fontWeight="800"
-            fontSize="8.6"
-            letterSpacing="1.35"
+            fontSize="8.8"
+            letterSpacing="1.6"
           >
             <textPath href={`#${uid}-member-arc`} startOffset="50%" textAnchor="middle">
               MEMBER SINCE
             </textPath>
           </text>
           <text
-            x="440"
-            y={layout.memberSinceY}
+            x="456"
+            y="291"
             textAnchor="middle"
             fill={`url(#${uid}-silver)`}
             filter={`url(#${uid}-etch)`}
@@ -220,20 +174,20 @@ function CenturionBlackCard({ card }: { card: BlackCardItem }) {
             {card.memberSince}
           </text>
 
-          {/* Feathered dark engraving band across the lower guilloche (keeps filigree borders crisp) */}
+          {/* Soft feathered scrim behind the lower row & bottom-right network logo */}
           <rect
-            x="44"
-            y={layout.numberY - 29}
-            width="512"
+            x="40"
+            y="306"
+            width="520"
             height="68"
-            rx="16"
+            rx="14"
             fill={`url(#${uid}-lower-scrim)`}
           />
           <ellipse
-            cx="516"
-            cy={layout.bottomRowY - 5}
-            rx="54"
-            ry="24"
+            cx="536"
+            cy="362"
+            rx="42"
+            ry="22"
             fill={`url(#${uid}-corner-scrim)`}
           />
 
@@ -241,22 +195,22 @@ function CenturionBlackCard({ card }: { card: BlackCardItem }) {
           <text
             data-testid={`card-number-${card.network.toLowerCase()}`}
             x="300"
-            y={layout.numberY}
+            y="334"
             textAnchor="middle"
             fill={`url(#${uid}-silver)`}
             filter={`url(#${uid}-etch)`}
             fontFamily="JetBrains Mono, monospace"
             fontWeight="700"
             fontSize="24.5"
-            letterSpacing="3.2"
+            letterSpacing="3.4"
           >
             {card.number}
           </text>
 
           {/* Bottom-left exact cardholder А.А */}
           <text
-            x="58"
-            y={layout.bottomRowY}
+            x="54"
+            y="364"
             fill={`url(#${uid}-silver)`}
             filter={`url(#${uid}-etch)`}
             fontFamily="Plus Jakarta Sans, system-ui, sans-serif"
@@ -269,22 +223,22 @@ function CenturionBlackCard({ card }: { card: BlackCardItem }) {
 
           {/* Bottom-right exact network mark (VISA / HUMO) */}
           <text
-            x="540"
-            y={layout.bottomRowY}
+            x="550"
+            y="364"
             textAnchor="end"
             fill={`url(#${uid}-silver)`}
             filter={`url(#${uid}-etch)`}
             fontFamily="Archivo, system-ui, sans-serif"
             fontWeight="900"
-            fontStyle={card.network === 'VISA' ? 'italic' : 'normal'}
-            fontSize={card.network === 'VISA' ? '26' : '22.5'}
-            letterSpacing={card.network === 'VISA' ? '-0.6' : '2.2'}
+            fontStyle={isVisa ? 'italic' : 'normal'}
+            fontSize={isVisa ? '26' : '22.5'}
+            letterSpacing={isVisa ? '-0.6' : '2.2'}
           >
             {card.network}
           </text>
           <text
-            x="540"
-            y={layout.editionY}
+            x="550"
+            y="374"
             textAnchor="end"
             fill="rgba(226,232,240,0.68)"
             fontFamily="JetBrains Mono, monospace"

@@ -136,7 +136,7 @@ test('portfolioData contains all 7 English disciplines, 2 exact Black cards, and
   assert.ok(SOCIAL_LINKS.some((s) => s.handle === 'samcyber911@gmail.com'));
   assert.ok(SOCIAL_LINKS.some((s) => s.handle === '@incsuz'));
   assert.ok(SOCIAL_LINKS.some((s) => s.handle === '@vsf_lvl'));
-  assert.ok(SOCIAL_LINKS.some((s) => s.handle === '@uzs.kr'));
+  assert.ok(SOCIAL_LINKS.some((s) => s.handle === '@abdurazokov_uz'));
   assert.ok(SOCIAL_LINKS.some((s) => s.url.includes('abbos-abdurazoqov-331080406')));
   assert.ok(SOCIAL_LINKS.some((s) => s.url.includes('@abdurozoqov_edits')));
 });

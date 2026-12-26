@@ -41,11 +41,11 @@ export const PROFILE = {
   email: 'samcyber911@gmail.com',
   telegramUser: '@incsuz',
   telegramChannel: '@vsf_lvl',
-  instagramHandle: '@uzs.kr',
+  instagramHandle: '@abdurazokov_uz',
   linkedinHandle: 'abbos-abdurazoqov-331080406',
   youtubeHandle: '@abdurozoqov_edits',
   portraitSrc: '/assets/aistudio/Gemini_Generated_Image__2__efe8b70d.jpeg',
-  avatarSrc: '/assets/aistudio/Abdurazokovv_73a7a87c.JPG',
+  avatarSrc: '/assets/aistudio/image__2__396d0c1a.jpg',
   emblemSrc: '/assets/aistudio/gerb_emblem.png',
 };
 
@@ -235,11 +235,11 @@ export const SOCIAL_LINKS: SocialLinkItem[] = [
   {
     id: 'instagram',
     platform: 'Instagram',
-    handle: '@uzs.kr',
-    url: 'https://instagram.com/uzs.kr',
+    handle: '@abdurazokov_uz',
+    url: 'https://instagram.com/abdurazokov_uz',
     description: 'Mobile cinematography reels & behind-the-scenes',
     actionLabel: 'Open',
-    copyValue: '@uzs.kr',
+    copyValue: '@abdurazokov_uz',
   },
   {
     id: 'linkedin',

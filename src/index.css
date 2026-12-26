@@ -69,6 +69,103 @@
   font-variant-numeric: tabular-nums;
 }
 
+.cyber-hud-vignette {
+  background: radial-gradient(
+    ellipse 72% 66% at 50% 46%,
+    rgba(16, 40, 74, 0.28) 0%,
+    rgba(6, 12, 24, 0.78) 54%,
+    #03050a 100%
+  );
+}
+
+.cyber-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(186, 230, 253, 0.045) 0px,
+    rgba(186, 230, 253, 0.045) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+@keyframes spinSlow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spinReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes scanSweepY {
+  0% {
+    top: 4%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    top: 94%;
+    opacity: 0;
+  }
+}
+
+@keyframes cyberPulseBar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+    opacity: 0.6;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes pingExpand {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.58;
+  }
+  100% {
+    transform: scale(1.16);
+    opacity: 0;
+  }
+}
+
+.cyber-spin-slow {
+  animation: spinSlow 18s linear infinite;
+}
+
+.cyber-spin-reverse {
+  animation: spinReverse 12s linear infinite;
+}
+
+.cyber-radar-sweep {
+  animation: spinSlow 3.6s linear infinite;
+}
+
+.cyber-scan-line {
+  animation: scanSweepY 2.1s ease-in-out infinite;
+}
+
+.cyber-ping-ring {
+  animation: pingExpand 2.2s ease-out infinite;
+}
+
 @keyframes marqueeScroll {
   0% {
     transform: translateX(0);
@@ -87,7 +184,12 @@
     scroll-behavior: auto;
   }
 
-  .animate-marquee {
+  .animate-marquee,
+  .cyber-spin-slow,
+  .cyber-spin-reverse,
+  .cyber-radar-sweep,
+  .cyber-scan-line,
+  .cyber-ping-ring {
     animation: none;
   }
 }
